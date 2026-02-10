@@ -1,8 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Crosshair, Star, Rocket } from 'lucide-react';
+import { Crosshair, Star, Rocket, Target, Award, TrendingUp, Users, Zap } from 'lucide-react';
+
+// Icon mapping for dynamic icon names
+const iconMap = {
+  'Crosshair': Crosshair,
+  'Star': Star,
+  'Rocket': Rocket,
+  'Target': Target,
+  'Award': Award,
+  'TrendingUp': TrendingUp,
+  'Users': Users,
+  'Zap': Zap
+};
 
 export const CompanyDetail = () => {
   const [hoveredCard, setHoveredCard] = useState(null);
+  const [companyCards, setCompanyCards] = useState([]);
+  const [loading, setLoading] = useState(true);
   const sectionRef = useRef(null);
   const [isInView, setIsInView] = useState(false);
 
@@ -27,44 +41,57 @@ export const CompanyDetail = () => {
     };
   }, []);
 
-  const companyDetails = [
-    {
-      id: 1,
-      title: 'Our Mission',
-      image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=600&fit=crop',
-      icon: Crosshair,
-      content: [
-        'Empower businesses with expert consultancy',
-        'Provide innovative IT solutions',
-        'Drive growth and efficiency',
-        'Success in digital landscape'
-      ]
-    },
-    {
-      id: 2,
-      title: 'Benefits',
-      image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&h=600&fit=crop',
-      icon: Star,
-      content: [
-        'Expertise: Seasoned consultants',
-        'Customized Solutions: Tailored services',
-        'Comprehensive Services: One roof',
-        'Client-Centric Approach: Your success'
-      ]
-    },
-    {
-      id: 3,
-      title: 'Our Goal',
-      image: 'https://static.vecteezy.com/system/resources/thumbnails/013/446/843/small/the-red-figure-of-a-man-stands-on-a-tower-of-cubes-with-the-word-goal-leadership-skills-the-concept-of-achieving-the-goal-dedication-and-diligence-overcoming-obstacles-and-thinking-extraordinarily-photo.jpg',
-      icon: Rocket,
-      content: [
-        'Leading provider of consultancy',
-        'Recognized for excellence',
-        'Build long-term partnerships',
-        'Navigate challenges successfully'
-      ]
-    }
-  ];
+  // Fetch Proforma cards from API
+  useEffect(() => {
+    const fetchCards = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/proforma-cards/');
+        const data = await response.json();
+        setCompanyCards(data);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching Proforma cards:', error);
+        setLoading(false);
+      }
+    };
+
+    fetchCards();
+  }, []);
+
+  // Helper function to render content blocks
+  const renderContentBlocks = (blocks) => {
+    if (!blocks || blocks.length === 0) return null;
+
+    return blocks.map((block, index) => {
+      switch (block.type) {
+        case 'heading':
+          return <h4 key={index} className="overlay-heading">{block.content}</h4>;
+        case 'paragraph':
+          return <p key={index} className="overlay-paragraph">{block.content}</p>;
+        case 'list':
+          return (
+            <ul key={index} className="overlay-list">
+              {block.content.map((item, i) => (
+                <li key={i} className="overlay-list-item">{item}</li>
+              ))}
+            </ul>
+          );
+        default:
+          return null;
+      }
+    });
+  };
+
+  if (loading) {
+    return (
+      <section className="company-detail-container" ref={sectionRef}>
+        <div className="company-detail-header">
+          <h2 className="company-detail-title">More About Proforma</h2>
+          <p className="company-detail-subtitle">Loading...</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={`company-detail-container ${isInView ? 'animate-in' : ''}`} ref={sectionRef}>
@@ -75,47 +102,47 @@ export const CompanyDetail = () => {
       </div>
 
       <div className="company-cards-grid">
-        {companyDetails.map((detail) => {
-          const IconComponent = detail.icon;
+        {companyCards.map((card) => {
+          const IconComponent = iconMap[card.icon_name] || Star;
           return (
             <div
-              key={detail.id}
+              key={card.id}
               className="company-detail-card"
-              onMouseEnter={() => setHoveredCard(detail.id)}
+              onMouseEnter={() => setHoveredCard(card.id)}
               onMouseLeave={() => setHoveredCard(null)}
             >
               {/* Image Container */}
               <div className="detail-card-image-container">
-                <img
-                  src={detail.image}
-                  alt={detail.title}
-                  className="detail-card-image"
-                />
+                {card.image ? (
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="detail-card-image"
+                  />
+                ) : (
+                  <div className="detail-card-placeholder">
+                    <IconComponent size={80} color="#007bff" strokeWidth={1} />
+                  </div>
+                )}
 
                 {/* Overlay Content */}
-                <div className={`detail-card-overlay ${hoveredCard === detail.id ? 'active' : ''}`}>
+                <div className={`detail-card-overlay ${hoveredCard === card.id ? 'active' : ''}`}>
                   <div className="overlay-content">
                     <div className="overlay-icon-wrapper">
                       <IconComponent size={48} color="#ffc107" strokeWidth={1.5} />
                     </div>
-                    <h3 className="overlay-title">{detail.title}</h3>
-                    <ul className="overlay-list">
-                      {detail.content.map((item, index) => (
-                        <li key={index} className="overlay-list-item">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+                    <h3 className="overlay-title">{card.title}</h3>
+                    {renderContentBlocks(card.content_blocks)}
                   </div>
                 </div>
               </div>
 
               {/* Card Title (visible when not hovering) */}
-              <div className={`detail-card-title-section ${hoveredCard === detail.id ? 'hidden' : ''}`}>
+              <div className={`detail-card-title-section ${hoveredCard === card.id ? 'hidden' : ''}`}>
                 <div className="detail-card-icon-wrapper">
                   <IconComponent size={40} color="#007bff" strokeWidth={1.5} />
                 </div>
-                <h3 className="detail-card-title">{detail.title}</h3>
+                <h3 className="detail-card-title">{card.title}</h3>
               </div>
             </div>
           );

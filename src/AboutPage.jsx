@@ -1,35 +1,80 @@
-import React from 'react'
+import { useState, useEffect } from 'react'
 import { Header } from './components/Header.jsx'
 import { Footer } from './components/Footer.jsx'
 import { StatsCounter } from './components/StatsCounter.jsx'
-import { Award, Users, Clock, Target, CheckCircle, TrendingUp } from 'lucide-react'
-import logo1 from './images/team-collab.jpg'
-import logo2 from './images/modern-infra.jpg'
-import logo3 from './images/client-consult.jpg'
-import logo4 from './images/strategic-planning.webp'
+import { 
+  Award, Users, Clock, Target, CheckCircle, TrendingUp, 
+  Shield, Heart, Lightbulb, Zap, Handshake 
+} from 'lucide-react'
+import aboutImage from './images/proforma-office.jpg'
 import { Link } from 'react-router-dom'
+import api from './services/api'
 
 export const AboutPage = () => {
-  const values = [
-    { icon: <Award size={24} />, title: "Excellence", description: "Commitment to delivering exceptional quality in every service" },
-    { icon: <Users size={24} />, title: "Collaboration", description: "Building strong partnerships with our clients" },
-    { icon: <Clock size={24} />, title: "Reliability", description: "Consistent and dependable service delivery" },
-    { icon: <Target size={24} />, title: "Innovation", description: "Embracing new technologies and approaches" }
-  ];
+  const [companyInfo, setCompanyInfo] = useState(null);
+  const [coreValues, setCoreValues] = useState([]);
+  const [workEnvironmentImages, setWorkEnvironmentImages] = useState([]);
+  const [whyChooseUs, setWhyChooseUs] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const benefits = [
-    "Deep understanding of the Nepali business environment",
-    "Experienced team of certified professionals",
-    "Personalized solutions tailored to client needs",
-    "Comprehensive service offerings under one roof",
-    "Proven track record of client success",
-    "Continuous support and guidance",
-    "Proactive compliance management and risk mitigation",
-    "Advanced technology integration for operations",
-    "Transparent communication and regular updates",
-    "Commitment to long-term partnerships",
-    "Focus on sustainable growth and success"
-  ];
+  // Icon mapping for dynamic values
+  const iconMap = {
+    'Award': Award,
+    'Users': Users,
+    'Clock': Clock,
+    'Target': Target,
+    'TrendingUp': TrendingUp,
+    'Shield': Shield,
+    'Heart': Heart,
+    'Lightbulb': Lightbulb,
+    'Zap': Zap,
+    'Handshake': Handshake,
+    'CheckCircle': CheckCircle
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [companyData, valuesData, imagesData, whyChooseData] = await Promise.all([
+          api.getCompanyInfo(),
+          api.getCoreValues(),
+          api.getWorkEnvironmentImages(),
+          api.getWhyChooseUs()
+        ]);
+        
+        if (companyData) setCompanyInfo(companyData);
+        if (valuesData) setCoreValues(valuesData);
+        if (imagesData) setWorkEnvironmentImages(imagesData);
+        if (whyChooseData) setWhyChooseUs(whyChooseData);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="about-page">
+        <Header />
+        <div style={{ padding: '100px', textAlign: 'center' }}>Loading...</div>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!companyInfo) {
+    return (
+      <div className="about-page">
+        <Header />
+        <div style={{ padding: '100px', textAlign: 'center' }}>Company information not available</div>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="about-page">
@@ -38,39 +83,36 @@ export const AboutPage = () => {
       
       {/* Main Content */}
       <div className="about-container">
-        {/* Hero Section */}
-        <div className="about-hero-section">
-          <div className="about-hero-content">
-            <h1 className="about-hero-title">Leading Business Consultant in Nepal</h1>
-            <p className="about-hero-subtitle">
-              Proforma Insights is Nepal's premier business & IT consultancy, offering expert tax planning, 
-              accounting, compliance, and strategic consulting services with precision and dedication.
-            </p>
-          </div>
-        </div>
-
-        {/* History Section */}
-        <div className="about-history-section">
-          <div className="about-history-content">
-            <h2 className="about-section-title">Our Journey</h2>
-            <p className="about-history-text">
-              Founded in 2010, Proforma Insights has evolved from a small consultancy to a trusted leader in 
-              Nepal's business landscape. Over the years, we have continuously expanded our expertise and 
-              service portfolio to meet the evolving needs of our clients, helping them navigate complex 
-              business challenges and achieve sustainable growth.
-            </p>
-            <div className="about-history-highlights">
-              <div className="about-highlight">
-                <TrendingUp size={32} />
-                <span>Over a decade of excellence</span>
+        {/* About Us Title */}
+        <h2 className="about-us-title">About Us</h2>
+        
+        {/* Merged About Us Section */}
+        <div className="about-us-card-section">
+          <div className="about-us-content-wrapper">
+            <div className="about-us-image-container">
+              <img src={aboutImage} alt="About Us - Professional Team" className="about-us-image" />
+            </div>
+            <div className="about-us-content">
+              <h3 className="about-us-subtitle">{companyInfo.hero_title}</h3>
+              <p className="about-us-description">
+                {companyInfo.hero_subtitle}
+              </p>
+              <p className="about-us-history">
+                {companyInfo.history_text}
+              </p>
+              <div className="about-us-highlights">
+                <div className="about-us-highlight-item">
+                  <TrendingUp size={28} />
+                  <span>Over a decade of excellence</span>
+                </div>
+                <div className="about-us-highlight-item">
+                  <CheckCircle size={28} />
+                  <span>500+ satisfied clients</span>
+                </div>
               </div>
-              <div className="about-highlight">
-                <Users size={32} />
-                <span>500+ satisfied clients</span>
-              </div>
-              <div className="about-highlight">
-                <Award size={32} />
-                <span>Industry recognition</span>
+              <div className="about-us-cta-buttons">
+                <Link to="/contact" className="about-us-btn primary">Get Consultation</Link>
+                <Link to="/services" className="about-us-btn secondary">Learn More</Link>
               </div>
             </div>
           </div>
@@ -80,30 +122,14 @@ export const AboutPage = () => {
         <div className="about-gallery-section">
           <h2 className="about-section-title">Our Work Environment</h2>
           <div className="about-gallery-grid">
-            <div className="about-gallery-item">
-              <img src={logo1} alt="Professional Team Collaboration" />
-              <div className="about-gallery-overlay">
-                <span>Team Collaboration</span>
+            {workEnvironmentImages.map((item) => (
+              <div key={item.id} className="about-gallery-item">
+                <img src={item.image} alt={item.title} />
+                <div className="about-gallery-overlay">
+                  <span>{item.title}</span>
+                </div>
               </div>
-            </div>
-            <div className="about-gallery-item">
-              <img src={logo2} alt="Modern Office Infrastructure" />
-              <div className="about-gallery-overlay">
-                <span>Modern Infrastructure</span>
-              </div>
-            </div>
-            <div className="about-gallery-item">
-              <img src={logo3} alt="Client Consultation" />
-              <div className="about-gallery-overlay">
-                <span>Client Consultation</span>
-              </div>
-            </div>
-            <div className="about-gallery-item">
-              <img src={logo4} alt="Strategic Planning" />
-              <div className="about-gallery-overlay">
-                <span>Strategic Planning</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -111,13 +137,18 @@ export const AboutPage = () => {
         <div className="about-values-section">
           <h2 className="about-section-title">Our Core Values</h2>
           <div className="about-values-grid">
-            {values.map((value, index) => (
-              <div key={index} className="about-value-card">
-                <div className="about-value-icon">{value.icon}</div>
-                <h3 className="about-value-title">{value.title}</h3>
-                <p className="about-value-description">{value.description}</p>
-              </div>
-            ))}
+            {coreValues.map((value) => {
+              const IconComponent = iconMap[value.icon_name] || Award;
+              return (
+                <div key={value.id} className="about-value-card">
+                  <div className="about-value-icon">
+                    <IconComponent size={24} />
+                  </div>
+                  <h3 className="about-value-title">{value.title}</h3>
+                  <p className="about-value-description">{value.description}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -129,38 +160,32 @@ export const AboutPage = () => {
               <div className="about-benefits-list">
                 <h3 className="about-benefits-title">Key Advantages</h3>
                 <ul className="about-benefits-items">
-                  {benefits.map((benefit, index) => (
+                  {whyChooseUs?.key_advantages && whyChooseUs.key_advantages.map((advantage, index) => (
                     <li key={index} className="about-benefit-item">
                       <CheckCircle size={20} />
-                      <span>{benefit}</span>
+                      <span>{advantage}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               <div className="about-benefits-summary">
-                <h3 className="about-summary-title">Your Trusted Partner</h3>
+                <h3 className="about-summary-title">
+                  {whyChooseUs?.partner_title || 'Your Trusted Partner'}
+                </h3>
                 <p className="about-summary-text">
-                  We combine deep industry knowledge with innovative solutions to deliver exceptional value 
-                  to our clients. Our client-centric approach ensures that every solution is tailored to 
-                  address your unique business challenges and opportunities.
+                  {whyChooseUs?.partner_description || 'We combine deep industry knowledge with innovative solutions to deliver exceptional value to our clients.'}
                 </p>
                
                 <div className="about-summary-points">
-                  <div className="about-point">
-                    <div className="about-point-number">01</div>
-                    <div className="about-point-content">
-                      <h4>Expert Guidance</h4>
-                      <p>Professional advice from experienced consultants</p>
+                  {whyChooseUs?.numbered_points && whyChooseUs.numbered_points.map((point, index) => (
+                    <div key={index} className="about-point">
+                      <div className="about-point-number">{String(index + 1).padStart(2, '0')}</div>
+                      <div className="about-point-content">
+                        <h4>{point.title}</h4>
+                        <p>{point.description}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="about-point">
-                    <div className="about-point-number">02</div>
-                    <div className="about-point-content">
-                      <h4>Innovative Solutions</h4>
-                      <p>Cutting-edge approaches to business challenges</p>
-                    </div>
-                  </div>
-                 
+                  ))}
                 </div>
               </div>
             </div>

@@ -1,12 +1,35 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom';
-import { Mail, Phone, MapPin, ChevronDown, Clock, Facebook, Instagram, Linkedin } from 'lucide-react';
+import { Mail, Phone, ChevronDown } from 'lucide-react';
 import logo from '../images/proformaLogo.png';
 
 export const Header = () => {
   const [servicesDropdown, setServicesDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
   const location = useLocation();
+
+  // Handle scroll to show/hide navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      // Only show navbar when at the very top (within 50px)
+      if (currentScrollY < 50) {
+        setIsVisible(true);
+      } else {
+        // Hide navbar when scrolled down
+        setIsVisible(false);
+        setServicesDropdown(false); // Close dropdown when hiding
+      }
+      
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
 
   const handleServicesHover = (isHovering) => {
     setServicesDropdown(isHovering);
@@ -29,53 +52,7 @@ export const Header = () => {
   ];
 
   return (
-    <header className="header">
-      {/* Top Info Section */}
-      <div className="header-top-bar">
-        <div className="container">
-          <div className="top-bar-content">
-            <div className="top-bar-info">
-              <div className="info-item">
-                <MapPin size={14} />
-                <span>Ratnachowk, Pokhara, Nepal</span>
-              </div>
-              <div className="info-item">
-                <Clock size={14} />
-                <span>Sun-Fri: 9:00 AM - 5:00 PM</span>
-              </div>
-            </div>
-
-            <div className="top-bar-contact">
-              <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=proformadigitaltech@gmail.com`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-link"
-                title="Send Email" >
-                <Mail size={14} />
-                proformadigitaltech@gmail.com
-              </a>
-              <a href="tel:+977061545445" className="contact-link">
-                <Phone size={14} />
-                <span>061-545445</span>
-              </a>
-            </div>
-
-            <div className="top-bar-social">
-              <a href="https://www.facebook.com/profile.php?id=61586117833991" target="_blank" rel="noopener noreferrer" className="social-link">
-                <Facebook size={14} />
-              </a>
-              <a href="https://www.instagram.com/proformainsights/" target="_blank" rel="noopener noreferrer" className="social-link">
-                <Instagram size={14} />
-              </a>
-              <a href="https://www.linkedin.com/company/proforma-insight/" target="_blank" rel="noopener noreferrer" className="social-link">
-                <Linkedin size={14} />
-              </a>
-              
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <header className={`header ${isVisible ? 'header-visible' : 'header-hidden'}`}>
       {/* Main Navigation */}
       <div className="header-main">
         <div className="container">
@@ -259,6 +236,24 @@ export const Header = () => {
               onClick={() => setIsMobileMenuOpen(false)}
             >
               Contact Us
+            </Link>
+
+            {/* Get Consultation Button in Mobile Menu */}
+            <Link 
+              to="/contact#inquiry" 
+              className="mobile-cta-button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (location.pathname === '/contact') {
+                  setTimeout(() => {
+                    const el = document.getElementById('inquiry');
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }, 100);
+                }
+              }}
+            >
+              <Phone size={18} />
+              Get Consultation
             </Link>
 
             <div className="mobile-contact-info">

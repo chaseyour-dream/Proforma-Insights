@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import api from '../services/api';
 
 const CounterItem = ({ end, label, suffix = '' }) => {
   const [count, setCount] = useState(0);
@@ -59,6 +60,8 @@ const CounterItem = ({ end, label, suffix = '' }) => {
 export function StatsCounter() {
   const containerRef = useRef(null);
   const [isInView, setIsInView] = useState(false);
+  const [stats, setStats] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -81,6 +84,27 @@ export function StatsCounter() {
     };
   }, []);
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        console.log('Fetching company stats...');
+        const data = await api.getCompanyStats();
+        console.log('Stats received:', data);
+        if (data && data.length > 0) {
+          setStats(data);
+        } else {
+          console.log('No stats data received');
+        }
+      } catch (error) {
+        console.error('Error fetching company stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
   return (
     <section className={`stats-counter-section ${isInView ? 'animate-in' : ''}`} ref={containerRef}>
       <div className="stats-counter-container">
@@ -90,10 +114,24 @@ export function StatsCounter() {
         </div>
 
         <div className="stats-counter-grid">
-          <CounterItem end={10} label="Years of Experience" />
-          <CounterItem end={2} label="Offices" />
-          <CounterItem end={50} label="Employees" suffix="+" />
-          <CounterItem end={100} label="Customer Satisfaction" suffix="%" />
+          {loading ? (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '20px' }}>
+              Loading statistics...
+            </div>
+          ) : stats.length === 0 ? (
+            <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '20px' }}>
+              No statistics available
+            </div>
+          ) : (
+            stats.map((stat) => (
+              <CounterItem 
+                key={stat.id}
+                end={stat.value} 
+                label={stat.label} 
+                suffix={stat.suffix || ''} 
+              />
+            ))
+          )}
         </div>
       </div>
     </section>

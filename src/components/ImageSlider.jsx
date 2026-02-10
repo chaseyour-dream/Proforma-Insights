@@ -9,6 +9,8 @@ export const ImageSlider = ({ images, autoPlayInterval = 2000, showText = true }
 
   // Auto-play functionality
   useEffect(() => {
+    if (totalImages === 0) return;
+    
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => (prevIndex + 1) % totalImages);
     }, autoPlayInterval);
@@ -37,8 +39,25 @@ export const ImageSlider = ({ images, autoPlayInterval = 2000, showText = true }
   };
 
   const handleLearnMore = () => {
-    navigate('/about');
+    const currentSlide = images[currentIndex];
+    // If slide has a button link, use it; otherwise go to about page
+    if (currentSlide?.buttonLink) {
+      navigate(currentSlide.buttonLink);
+    } else {
+      navigate('/about');
+    }
   };
+
+  if (totalImages === 0) {
+    return <div>No images available</div>;
+  }
+
+  const currentSlide = images[currentIndex];
+  // Support both string URLs and object format
+  const imageUrl = typeof currentSlide === 'string' ? currentSlide : currentSlide?.url;
+  const title = currentSlide?.title || 'Discover Excellence';
+  const subtitle = currentSlide?.subtitle || 'Professional Solutions for Your Success';
+  const buttonText = currentSlide?.buttonText || 'Learn More';
 
   return (
     <div className="image-slider-container">
@@ -51,8 +70,8 @@ export const ImageSlider = ({ images, autoPlayInterval = 2000, showText = true }
         {/* Slider Content */}
         <div className="slider-image-wrapper">
           <img 
-            src={images[currentIndex]} 
-            alt={`Slide ${currentIndex + 1}`} 
+            src={imageUrl} 
+            alt={title || `Slide ${currentIndex + 1}`} 
             className="slider-image" 
           />
           
@@ -60,9 +79,9 @@ export const ImageSlider = ({ images, autoPlayInterval = 2000, showText = true }
           {showText && (
             <div className="slider-overlay">
               <div className="overlay-content">
-                <h2 className="overlay-title">Discover Excellence</h2>
-                <p className="overlay-subtitle">Professional Solutions for Your Success</p>
-                <button className="overlay-button" onClick={handleLearnMore}>Learn More</button>
+                <h2 className="overlay-title">{title}</h2>
+                <p className="overlay-subtitle">{subtitle}</p>
+                <button className="overlay-button" onClick={handleLearnMore}>{buttonText}</button>
               </div>
             </div>
           )}

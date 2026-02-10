@@ -1,5 +1,8 @@
-import { MapPin, Phone, Mail, Facebook, Instagram, Linkedin } from 'lucide-react';
+import { MapPin, Phone, Mail } from 'lucide-react';
 import proformaLogo from '../images/proformaLogo.jpeg';
+import facebookIcon from '../images/facebook-new-icon.png';
+import instagramIcon from '../images/instagram-new-icon.png';
+import linkedinIcon from '../images/linkedin-icon.png';
 import { Link } from 'react-router-dom';
 
 export function Footer() {
@@ -15,13 +18,13 @@ export function Footer() {
           </p>
           <div className="footer-socials">
             <a href="https://www.facebook.com/profile.php?id=61586117833991" target="_blank" rel="noopener noreferrer" className="social-icon">
-              <Facebook size={18} />
+              <img src={facebookIcon} alt="Facebook" style={{ width: '20px', height: '20px' }} />
             </a>
             <a href="https://www.instagram.com/proformainsights/" target="_blank" rel="noopener noreferrer" className="social-icon">
-              <Instagram size={18} />
+              <img src={instagramIcon} alt="Instagram" style={{ width: '20px', height: '20px' }} />
             </a>
             <a href="https://www.linkedin.com/company/proforma-insight/" target="_blank" rel="noopener noreferrer" className="social-icon">
-              <Linkedin size={18} />
+              <img src={linkedinIcon} alt="LinkedIn" style={{ width: '20px', height: '20px' }} />
             </a>
           </div>
         </div>

@@ -29,7 +29,7 @@
 /* Hero Section */
 .services-hero {
   height: 330px;
-  background: linear-gradient(135deg, var(--services-primary) 0%, var(--services-secondary) 100%);
+  background: #000000;
   position: relative;
   display: flex;
   align-items: center;
@@ -45,13 +45,25 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
-  background-size: cover;
+  background: url('https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1400&h=800&q=80') center/cover no-repeat;
+  opacity: 0.4;
+  z-index: 0;
+}
+
+.services-hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 102, 204, 0.6);
+  z-index: 1;
 }
 
 .hero-overlay {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   text-align: center;
   color: white;
   padding: 0 20px;
@@ -172,7 +184,7 @@
 
 .services-section-title {
   font-size: 3rem;
-  color: var(--services-dark);
+  color: #3b82f6;
   margin-bottom: 20px;
   position: relative;
   font-weight: 800;
@@ -201,9 +213,10 @@
 /* Services Grid */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 50px;
   margin-top: 40px;
+  align-items: start;
 }
 
 /* Service Card */
@@ -211,13 +224,14 @@
 .service-card {
   background: var(--services-card-bg);
   border-radius: var(--services-border-radius);
-  padding: 30px;
+  padding: 40px;
   box-shadow: var(--services-shadow);
   transition: var(--services-transition);
   display: flex;
   flex-direction: column;
-  height: auto;
-  min-height: 450px;
+  height: auto !important;
+  min-height: 650px !important;
+  overflow: visible;
 }
 
 .service-card:hover {
@@ -228,13 +242,13 @@
 .service-card-header {
   display: flex;
   align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
+  gap: 18px;
+  margin-bottom: 25px;
 }
 
 .service-icon {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: rgba(0, 102, 204, 0.1);
   display: flex;
@@ -244,7 +258,7 @@
 }
 
 .service-title {
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   color: var(--services-dark);
   margin: 0;
   font-weight: 700;
@@ -253,39 +267,46 @@
 
 .service-description {
   color: var(--services-gray);
-  line-height: 1.6;
-  margin-bottom: 20px;
-  font-size: 0.95rem;
+  line-height: 1.7;
+  margin-bottom: 25px;
+  font-size: 1rem;
   flex: 0 0 auto;
 }
 
 /* Service Features - Improved Spacing */
 .service-features {
-  margin-bottom: 25px;
+  margin-bottom: 30px;
   flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .features-title {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--services-primary);
-  margin-bottom: 12px;
+  margin-bottom: 15px;
   font-weight: 600;
+  flex-shrink: 0;
+  text-align: left;
 }
 
 .features-list {
   list-style: none;
   padding: 0;
   margin: 0;
+  flex: 1;
 }
 
 .feature-item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.95rem;
   color: var(--services-gray);
-  line-height: 1.4;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .feature-item svg {
@@ -299,14 +320,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 24px;
+  gap: 10px;
+  padding: 14px 32px;
   background: linear-gradient(135deg, var(--services-primary), var(--services-secondary));
   color: white;
   text-decoration: none;
   border-radius: 50px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   transition: var(--services-transition);
   margin-top: auto;
   align-self: flex-start;
@@ -457,7 +478,7 @@
   }
 
   .service-card {
-    min-height: 430px;
+    min-height: 600px !important;
     padding: 25px;
   }
 
@@ -557,7 +578,7 @@
   }
 
   .service-card {
-    min-height: 400px;
+    min-height: 750px !important;
     padding: 20px;
   }
 
@@ -619,7 +640,7 @@
   }
 
   .service-card {
-    min-height: 380px;
+    min-height: 700px !important;
   }
 
   .service-card-header {

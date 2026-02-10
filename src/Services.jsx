@@ -1,73 +1,42 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './Services.css';
 import { Header } from './components/Header.jsx';
 import { Footer } from './components/Footer.jsx';
-import { ArrowRight, Calculator, FileText, Cpu, TrendingUp, Sparkles, CheckCircle, Users, Clock, Award } from 'lucide-react';
+import { ArrowRight, Calculator, FileText, Cpu, TrendingUp, Briefcase, CheckCircle, Users, Clock, Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import api from './services/api';
+
+// Icon mapping
+const iconMap = {
+  'Calculator': Calculator,
+  'FileText': FileText,
+  'Cpu': Cpu,
+  'Monitor': Cpu,
+  'TrendingUp': TrendingUp,
+  'Briefcase': Briefcase,
+  'Users': Users,
+};
 
 export const Services = () => {
-  const services = [
-    {
-      id: 1,
-      icon: <Calculator size={32} />,
-      title: "Accounting Services",
-      description: "Professional accounting services including bookkeeping, financial reporting, budgeting, and financial analysis tailored to your business needs.",
-      features: [
-        "Bookkeeping & Financial Reporting",
-        "Budgeting & Forecasting",
-        "Financial Statement Analysis",
-        "Payroll Processing",
-        "Compliance Management"
-      ],
-      link: "/accounting",
-      color: "#0066cc"
-    },
-    {
-      id: 2,
-      icon: <FileText size={32} />,
-      title: "Tax Consulting",
-      description: "Expert tax planning, compliance, and optimization services to minimize liabilities and maximize returns for individuals and businesses.",
-      features: [
-        "Tax Planning & Strategy",
-        "Tax Return Preparation",
-        "Compliance Management",
-        "Tax Audit Support",
-        "International Tax Services"
-      ],
-      link: "/tax",
-      color: "#0052a3"
-    },
-    {
-      id: 3,
-      icon: <Cpu size={32} />,
-      title: "IT Solutions",
-      description: "Comprehensive IT services including software development, system integration, cloud solutions, and IT infrastructure management.",
-      features: [
-        "Software Development",
-        "Cloud Solutions & Migration",
-        "IT Infrastructure Management",
-        "Cybersecurity Services",
-        "Digital Transformation"
-      ],
-      link: "/it",
-      color: "#4da6ff"
-    },
-    {
-      id: 4,
-      icon: <TrendingUp size={32} />,
-      title: "Digital Marketing",
-      description: "Strategic digital marketing services including SEO, social media marketing, content strategy, and online brand development.",
-      features: [
-        "SEO & SEM Strategy",
-        "Social Media Marketing",
-        "Content Marketing",
-        "Brand Development",
-        "Marketing Analytics"
-      ],
-      link: "/digital",
-      color: "#00a8ff"
-    }
-  ];
+  const [services, setServices] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      try {
+        const data = await api.getServices();
+        if (data && data.length > 0) {
+          setServices(data);
+        }
+      } catch (error) {
+        console.error('Error fetching services:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchServices();
+  }, []);
 
   const benefits = [
     { icon: <Users size={24} />, text: "Expert Team of Professionals" },
@@ -120,35 +89,48 @@ export const Services = () => {
           </div>
 
           <div className="services-grid">
-            {services.map((service) => (
-              <div key={service.id} className="service-card">
-                <div className="service-card-header">
-                  <div className="service-icon" style={{ color: service.color }}>
-                    {service.icon}
-                  </div>
-                  <h3 className="service-title">{service.title}</h3>
-                </div>
-
-                <p className="service-description">{service.description}</p>
-
-                <div className="service-features">
-                  <h4 className="features-title">Key Features</h4>
-                  <ul className="features-list">
-                    {service.features.map((feature, index) => (
-                      <li key={index} className="feature-item">
-                        <CheckCircle size={16} />
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link to={service.link} className="service-link">
-                  Explore Service
-                  <ArrowRight size={18} />
-                </Link>
+            {loading ? (
+              <div style={{ padding: '50px', textAlign: 'center', gridColumn: '1 / -1' }}>
+                Loading services...
               </div>
-            ))}
+            ) : services.length === 0 ? (
+              <div style={{ padding: '50px', textAlign: 'center', gridColumn: '1 / -1' }}>
+                No services available at the moment.
+              </div>
+            ) : (
+              services.map((service) => {
+                const IconComponent = iconMap[service.icon_name] || Briefcase;
+                return (
+                  <div key={service.id} className="service-card">
+                    <div className="service-card-header">
+                      <div className="service-icon" style={{ color: service.color || '#0066cc' }}>
+                        <IconComponent size={32} />
+                      </div>
+                      <h3 className="service-title">{service.title}</h3>
+                    </div>
+
+                    <p className="service-description">{service.short_description || service.full_description}</p>
+
+                    <div className="service-features">
+                      <h4 className="features-title">Key Features</h4>
+                      <ul className="features-list">
+                        {service.features && service.features.map((feature, index) => (
+                          <li key={index} className="feature-item">
+                            <CheckCircle size={16} />
+                            <span>{typeof feature === 'string' ? feature : feature.title || feature.name || ''}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link to={`/${service.slug}`} className="service-link">
+                      Explore Service
+                      <ArrowRight size={18} />
+                    </Link>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </div>

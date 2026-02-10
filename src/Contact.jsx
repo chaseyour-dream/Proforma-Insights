@@ -2,13 +2,20 @@ import React, { useRef, useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer";
-import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Linkedin, Youtube, Send } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Send } from "lucide-react";
+import facebookIcon from './images/facebook-new-icon.png';
+import instagramIcon from './images/instagram-new-icon.png';
+import linkedinIcon from './images/linkedin-icon.png';
+import youtubeIcon from './images/youtube-icon.png';
 import './Contact.css';
-import emailjs from '@emailjs/browser';
+import api from './services/api';
 
 export const Contact = () => {
   const formRef = useRef();
   const [status, setStatus] = useState(null); // null | 'sending' | 'success' | 'error'
+  const [companyInfo, setCompanyInfo] = useState(null);
+  const [socialPosts, setSocialPosts] = useState([]);
+  const [loadingPosts, setLoadingPosts] = useState(true);
   const inquiryRef = useRef(null);
   const location = useLocation();
 
@@ -21,21 +28,53 @@ export const Contact = () => {
     }
   }, [location]);
 
-  const sendEmail = (e) => {
+  useEffect(() => {
+    const fetchCompanyInfo = async () => {
+      try {
+        const data = await api.getCompanyInfo();
+        setCompanyInfo(data);
+      } catch (error) {
+        console.error('Error fetching company info:', error);
+      }
+    };
+    fetchCompanyInfo();
+  }, []);
+
+  useEffect(() => {
+    const fetchSocialPosts = async () => {
+      try {
+        const data = await api.getSocialPosts();
+        setSocialPosts(data);
+      } catch (error) {
+        console.error('Error fetching social posts:', error);
+      } finally {
+        setLoadingPosts(false);
+      }
+    };
+    fetchSocialPosts();
+  }, []);
+
+  const sendEmail = async (e) => {
     e.preventDefault();
     setStatus('sending');
 
-    // Replace the following IDs with your EmailJS service/template/public key
-    const SERVICE_ID = 'service_9nzmdo5';
-    const TEMPLATE_ID = 'template_n5f6yv6';
-    const PUBLIC_KEY = '0h69Yqxw_Yst8bgx3';
+    const formData = {
+      first_name: formRef.current['first-name'].value,
+      last_name: formRef.current['last-name'].value,
+      email: formRef.current['email'].value,
+      phone: formRef.current['phone'].value,
+      subject: formRef.current['subject'].value,
+      message: formRef.current['message'].value,
+    };
 
-    emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
-      .then(() => {
-        setStatus('success');
-        formRef.current.reset();
-      })
-      .catch(() => setStatus('error'));
+    try {
+      await api.submitContact(formData);
+      setStatus('success');
+      formRef.current.reset();
+    } catch (error) {
+      console.error('Error submitting form:', error);
+      setStatus('error');
+    }
   };
 
   return (
@@ -86,75 +125,56 @@ export const Contact = () => {
 
             <div className="contact-card">
               <div className="card-icon">
-                <Facebook size={28} />
+                <img src={facebookIcon} alt="Social Media" style={{ width: '28px', height: '28px' }} />
               </div>
               <h3 className="card-title">Follow Us</h3>
               <p className="card-text">Stay updated with our latest news</p>
               <div className="social-icons">
                 <a href="https://www.facebook.com/profile.php?id=61586117833991" target="_blank" rel="noopener noreferrer" className="social-link">
-                  <Facebook size={24} />
+                  <img src={facebookIcon} alt="Facebook" style={{ width: '28px', height: '28px' }} />
                 </a>
                 <a href="https://www.instagram.com/proformaconsultants/" target="_blank" rel="noopener noreferrer" className="social-link">
-                  <Instagram size={24} />
+                  <img src={instagramIcon} alt="Instagram" style={{ width: '28px', height: '28px' }} />
                 </a>
                 <a href="https://www.linkedin.com/company/proforma-insight/" target="_blank" rel="noopener noreferrer" className="social-link">
-                  <Linkedin size={24} />
+                  <img src={linkedinIcon} alt="LinkedIn" style={{ width: '28px', height: '28px' }} />
                 </a>
                 <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" className="social-link">
-                  <Youtube size={24} />
+                  <img src={youtubeIcon} alt="YouTube" style={{ width: '28px', height: '28px' }} />
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Social Media Posts Section */}
-          <div className="social-posts-section">
-            <h2 className="section-title">Latest Updates</h2>
-            <div className="social-posts-grid">
-              {/* Facebook Post */}
-              <div className="social-post-card facebook-post">
-                <h3 className="social-post-title">
-                  <Facebook size={20} />
-                  Facebook Update
-                </h3>
-                <div className="post-container">
-                  <iframe
-                    src="https://www.facebook.com/plugins/post.php?href=https%3A%2F%2Fwww.facebook.com%2Fpermalink.php%3Fstory_fbid%3Dpfbid0oV85y6LpK3qj9VJG3GQvA4eQd6Nk49tAXGDtcXcwcpNh1vCd17HbYT15tdU5Edkkl%26id%3D61585342955323&show_text=true&width=100%"
-                    height="500"
-                    style={{ border: 'none', overflow: 'hidden' }}
-                    scrolling="no"
-                    frameBorder="0"
-                    allowFullScreen={true}
-                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                    title="Facebook Post"
-                    className="social-embed"
-                  ></iframe>
-                </div>
-              </div>
-
-              {/* Instagram Post */}
-              <div className="social-post-card instagram-post">
-                <h3 className="social-post-title">
-                  <Instagram size={20} />
-                  Instagram Update
-                </h3>
-                <div className="post-container">
-                  <iframe
-                    src="https://www.instagram.com/p/DUXYfKskWIi/embed"
-
-                    height="500"
-                    style={{ border: 'none', overflow: 'hidden' }}
-                    scrolling="no"
-                    frameBorder="0"
-                    allowFullScreen={true}
-                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                    title="Instagram Post"
-                    className="social-embed"
-                  ></iframe>
-                </div>
+          {/* Social Media Posts Section - Dynamic from Backend */}
+          {!loadingPosts && socialPosts.length > 0 && (
+            <div className="social-posts-section">
+              <h2 className="section-title">Latest Updates</h2>
+              <div className="social-posts-grid">
+                {socialPosts.map((post) => {
+                  const platformIcon = post.platform === 'facebook' ? facebookIcon :
+                                     post.platform === 'instagram' ? instagramIcon :
+                                     post.platform === 'linkedin' ? linkedinIcon :
+                                     youtubeIcon;
+                  
+                  return (
+                    <div key={post.id} className={`social-post-card ${post.platform}-post`}>
+                      <h3 className="social-post-title">
+                        <img src={platformIcon} alt={post.platform} style={{ width: '20px', height: '20px', marginRight: '8px' }} />
+                        {post.platform.charAt(0).toUpperCase() + post.platform.slice(1)} Update
+                      </h3>
+                      <div className="post-container">
+                        <div 
+                          dangerouslySetInnerHTML={{ __html: post.embed_code }}
+                          className="social-embed-wrapper"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          </div>
+          )}
 
           {/* Two Column Layout: Map + Form */}
           <div className="two-column-section">
