@@ -340,3 +340,128 @@ class SocialMediaPost(models.Model):
 
     def __str__(self):
         return f"{self.platform.title()} - {self.title}"
+
+
+class HomePage(models.Model):
+    """Homepage content (singleton) - All text content for the homepage"""
+    
+    # Split Hero Section - Accounting Panel
+    accounting_tag = models.CharField(max_length=100, default="Financial Services")
+    accounting_title = models.CharField(max_length=200, default="Accounting & Tax Solutions")
+    accounting_description = models.TextField(
+        default="Expert bookkeeping, financial analysis, tax planning, and compliance management to keep your business financially sound and regulation-ready."
+    )
+    accounting_features = models.JSONField(
+        default=list,
+        help_text='List of features for accounting panel. Example: [{"icon": "BookOpen", "text": "Bookkeeping"}, {"icon": "TrendingUp", "text": "Financial Analysis"}]'
+    )
+    accounting_button1_text = models.CharField(max_length=50, default="Accounting Services")
+    accounting_button1_link = models.CharField(max_length=200, default="/accounting")
+    accounting_button2_text = models.CharField(max_length=50, default="Tax Services")
+    accounting_button2_link = models.CharField(max_length=200, default="/tax")
+    
+    # Split Hero Section - IT Panel
+    it_tag = models.CharField(max_length=100, default="Technology Solutions")
+    it_title = models.CharField(max_length=200, default="IT & Digital Transformation")
+    it_description = models.TextField(
+        default="Strategic IT consulting, cybersecurity, cloud solutions, and digital marketing to accelerate your business into the future."
+    )
+    it_features = models.JSONField(
+        default=list,
+        help_text='List of features for IT panel. Example: [{"icon": "Code", "text": "Software Dev"}, {"icon": "Lock", "text": "Cybersecurity"}]'
+    )
+    it_button1_text = models.CharField(max_length=50, default="IT Services")
+    it_button1_link = models.CharField(max_length=200, default="/it")
+    it_button2_text = models.CharField(max_length=50, default="Digital Services")
+    it_button2_link = models.CharField(max_length=200, default="/digital")
+    
+    # Middle Hero Section (with image)
+    hero_title = models.CharField(
+        max_length=300,
+        default="The Remote and Physical Business Consultancy With All Related IT Services"
+    )
+    hero_subtitle = models.CharField(
+        max_length=300,
+        default="Professional consultancy to drive business growth and profitability"
+    )
+    hero_image = models.ImageField(
+        upload_to='homepage/',
+        blank=True,
+        null=True,
+        help_text="Hero section image (defaults to proforma-office.jpg if not set)"
+    )
+    hero_features = models.JSONField(
+        default=list,
+        help_text='List of hero features. Example: [{"text": "Expert Consultants"}, {"text": "Proven Solutions"}, {"text": "24/7 Support"}]'
+    )
+    
+    # Meta
+    is_active = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Homepage Content"
+        verbose_name_plural = "Homepage Content"
+
+    def __str__(self):
+        return "Homepage Content"
+
+    def save(self, *args, **kwargs):
+        # Ensure only one instance exists
+        if not self.pk and HomePage.objects.exists():
+            raise ValueError('Only one HomePage instance is allowed')
+        super().save(*args, **kwargs)
+
+
+
+class Project(models.Model):
+    """Projects/Portfolio items"""
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True)
+    description = models.TextField(blank=True)
+    image = models.ImageField(upload_to='projects/')
+    client_name = models.CharField(max_length=200, blank=True)
+    project_date = models.DateField(blank=True, null=True)
+    category = models.CharField(max_length=100, blank=True, help_text="e.g., Web Development, Accounting, IT Solutions")
+    technologies = models.JSONField(default=list, blank=True, help_text="List of technologies used")
+    project_url = models.URLField(blank=True, help_text="Live project URL")
+    order = models.IntegerField(default=0)
+    is_featured = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', '-created_at']
+        verbose_name = "Project"
+        verbose_name_plural = "Projects"
+
+    def __str__(self):
+        return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+
+
+
+class HomePageService(models.Model):
+    """Homepage services cards"""
+    title = models.CharField(max_length=200)
+    subtitle = models.CharField(max_length=300)
+    icon_name = models.CharField(max_length=50, help_text="Lucide icon name (e.g., Calculator, Monitor, Shield)")
+    image = models.ImageField(upload_to='homepage_services/')
+    order = models.IntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['order', 'title']
+        verbose_name = "Homepage Service"
+        verbose_name_plural = "Homepage Services"
+
+    def __str__(self):
+        return self.title

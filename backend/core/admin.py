@@ -3,7 +3,8 @@ from django import forms
 from .models import (
     Service, TeamMember, Insight, SliderImage, 
     CompanyStat, ContactInquiry, CompanyInfo, ProformaCard,
-    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost
+    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost, HomePage, Project,
+    HomePageService
 )
 from .widgets import ContentBlocksWidget
 import json
@@ -288,5 +289,108 @@ class SocialMediaPostAdmin(admin.ModelAdmin):
         ('Fallback Link (Optional)', {
             'fields': ('post_url',),
             'description': 'Direct link to the post (optional, used as fallback if embed fails)'
+        }),
+    )
+
+
+
+@admin.register(HomePage)
+class HomePageAdmin(admin.ModelAdmin):
+    list_display = ['hero_title', 'is_active', 'updated_at']
+    readonly_fields = ['updated_at', 'created_at']
+    
+    fieldsets = (
+        ('Split Hero - Accounting Panel', {
+            'fields': (
+                'accounting_tag',
+                'accounting_title',
+                'accounting_description',
+                'accounting_features',
+                'accounting_button1_text',
+                'accounting_button1_link',
+                'accounting_button2_text',
+                'accounting_button2_link',
+            ),
+            'description': 'Content for the left panel (Accounting & Tax Services)'
+        }),
+        ('Split Hero - IT Panel', {
+            'fields': (
+                'it_tag',
+                'it_title',
+                'it_description',
+                'it_features',
+                'it_button1_text',
+                'it_button1_link',
+                'it_button2_text',
+                'it_button2_link',
+            ),
+            'description': 'Content for the right panel (IT & Digital Services)'
+        }),
+        ('Middle Hero Section', {
+            'fields': (
+                'hero_title',
+                'hero_subtitle',
+                'hero_image',
+                'hero_features',
+            ),
+            'description': 'Content for the middle hero section with image'
+        }),
+        ('Settings', {
+            'fields': ('is_active',)
+        }),
+    )
+    
+    def has_add_permission(self, request):
+        # Only allow one instance
+        return not HomePage.objects.exists()
+    
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    list_display = ['title', 'category', 'client_name', 'is_featured', 'is_active', 'order', 'created_at']
+    list_filter = ['is_active', 'is_featured', 'category', 'created_at']
+    search_fields = ['title', 'description', 'client_name', 'category']
+    prepopulated_fields = {'slug': ('title',)}
+    list_editable = ['is_featured', 'is_active', 'order']
+    ordering = ['order', '-created_at']
+    
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('title', 'slug', 'description', 'category')
+        }),
+        ('Project Details', {
+            'fields': ('client_name', 'project_date', 'technologies', 'project_url')
+        }),
+        ('Media', {
+            'fields': ('image',)
+        }),
+        ('Display Settings', {
+            'fields': ('order', 'is_featured', 'is_active')
+        }),
+    )
+
+
+
+@admin.register(HomePageService)
+class HomePageServiceAdmin(admin.ModelAdmin):
+    list_display = ['title', 'icon_name', 'order', 'is_active', 'created_at']
+    list_filter = ['is_active', 'created_at']
+    search_fields = ['title', 'subtitle']
+    list_editable = ['order', 'is_active']
+    ordering = ['order', 'title']
+    
+    fieldsets = (
+        ('Basic Information', {
+            'fields': ('title', 'subtitle', 'icon_name')
+        }),
+        ('Media', {
+            'fields': ('image',)
+        }),
+        ('Display Settings', {
+            'fields': ('order', 'is_active')
         }),
     )

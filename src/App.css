@@ -4,7 +4,7 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  padding-top: 100px;
+  padding-top: 70px;
   position: relative;
   min-height: 100vh;
 }
@@ -71,6 +71,11 @@
 .home-content {
   width: 100%;
   margin-top: 0;
+}
+
+.home-content > *:first-child {
+  margin-top: 0;
+  padding-top: 0;
 }
 
 /* ================= HEADER STYLES ================= */
@@ -678,7 +683,7 @@
 /* Responsive Design */
 @media (max-width: 1200px) {
   .home-page {
-    padding-top: 110px;
+    padding-top: 75px;
   }
 
   .home-content {
@@ -706,7 +711,7 @@
 
 @media (max-width: 992px) {
   .home-page {
-    padding-top: 115px;
+    padding-top: 80px;
   }
 
   .home-content {
@@ -761,7 +766,7 @@
   }
 
   .logo-text {
-    display: flex;
+    display: flex !important;
   }
 
   .logo-main {
@@ -806,6 +811,10 @@
   }
 
   /* Logo text for tablets */
+  .logo-text {
+    display: flex !important;
+  }
+
   .logo-main {
     font-size: 20px;
   }
@@ -817,7 +826,7 @@
 
 @media (max-width: 768px) {
   .home-page {
-    padding-top: 140px;
+    padding-top: 85px;
   }
 
   .home-content {
@@ -875,7 +884,7 @@
 
 @media (max-width: 600px) {
   .home-page {
-    padding-top: 140px;
+    padding-top: 85px;
   }
 
   .home-content {
@@ -949,7 +958,7 @@
 
 @media (max-width: 480px) {
   .home-page {
-    padding-top: 130px;
+    padding-top: 75px;
   }
 
   .home-content {
@@ -968,11 +977,18 @@
   }
 
   /* Logo text for very small screens */
+  .logo-text {
+    display: flex !important;
+  }
+
   .logo-main {
     font-size: 16px;
   }
 
   .logo-sub {
+    font-size: 9px;
+  }
+}
     font-size: 9px;
   }
 
@@ -1815,6 +1831,9 @@
   margin: 0 0 1rem 0;
   letter-spacing: -0.3px;
   display: block;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .hero-section.animate-in .hero-title {
@@ -1932,11 +1951,12 @@
     height: 400px;
   }
 
-  .hero-title {
+  .hero-section .hero-title {
     font-size: 36px;
+    line-height: 1.35;
   }
 
-  .hero-subtitle {
+  .hero-section .hero-subtitle {
     font-size: 18px;
   }
 }
@@ -2894,7 +2914,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.85); /* Black transparent overlay */
+  background: linear-gradient(135deg, rgba(0, 102, 204, 0.95) 0%, rgba(0, 82, 163, 0.95) 100%); /* Blue gradient overlay */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2904,6 +2924,8 @@
   pointer-events: none;
   transform: translateY(-100%);
   transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .detail-card-overlay.active {
@@ -2916,9 +2938,10 @@
   text-align: center;
   color: white;
   width: 100%;
+  max-height: 100%;
   opacity: 0;
   animation: contentFadeIn 0.7s ease-out 0.3s forwards;
-
+  overflow-y: auto;
 }
 
 @keyframes contentFadeIn {
@@ -3060,7 +3083,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.8) 100%);
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 102, 204, 0.9) 100%);
   padding: 40px 25px 25px;
   display: flex;
   align-items: center;
@@ -3180,12 +3203,21 @@
     font-size: 20px;
   }
 
-  .overlay-title {
+  .detail-card-overlay .overlay-title {
     font-size: 24px;
     margin-bottom: 20px;
   }
 
-  .overlay-list-item {
+  .detail-card-overlay .overlay-heading {
+    font-size: 20px;
+  }
+
+  .detail-card-overlay .overlay-paragraph {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .detail-card-overlay .overlay-list-item {
     font-size: 14px;
     padding-left: 25px;
   }
@@ -3194,6 +3226,132 @@
     width: 70px;
     height: 70px;
     margin-bottom: 15px;
+  }
+}
+
+/* Company Detail - Small Mobile */
+@media (max-width: 480px) {
+  .company-detail-container {
+    padding: 30px 15px;
+  }
+
+  .company-detail-title {
+    font-size: 28px;
+  }
+
+  .company-detail-subtitle {
+    font-size: 14px;
+  }
+
+  .company-cards-grid {
+    gap: 25px;
+  }
+
+  .company-detail-card {
+    height: 400px;
+  }
+
+  .detail-card-title-section {
+    padding: 20px 12px 12px;
+    gap: 10px;
+  }
+
+  .detail-card-icon-wrapper {
+    width: 45px;
+    height: 45px;
+  }
+
+  .detail-card-title {
+    font-size: 18px;
+  }
+
+  .detail-card-overlay {
+    padding: 20px 15px;
+  }
+
+  .overlay-icon-wrapper {
+    width: 50px;
+    height: 50px;
+    margin-bottom: 10px;
+  }
+
+  .detail-card-overlay .overlay-title {
+    font-size: 20px;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .detail-card-overlay .overlay-heading {
+    font-size: 16px;
+    margin: 10px 0 6px 0;
+  }
+
+  .detail-card-overlay .overlay-paragraph {
+    font-size: 12px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+
+  .detail-card-overlay .overlay-list-item {
+    font-size: 12px;
+    padding-left: 20px;
+    line-height: 1.4;
+  }
+
+  .detail-card-overlay .overlay-list {
+    gap: 6px;
+  }
+
+  .detail-card-overlay .overlay-list-item::before {
+    font-size: 16px;
+  }
+}
+
+/* Company Detail - Extra Small Mobile */
+@media (max-width: 360px) {
+  .company-detail-card {
+    height: 320px;
+  }
+
+  .detail-card-overlay {
+    padding: 15px 12px;
+  }
+
+  .overlay-icon-wrapper {
+    width: 45px;
+    height: 45px;
+    margin-bottom: 8px;
+  }
+
+  .detail-card-overlay .overlay-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .detail-card-overlay .overlay-heading {
+    font-size: 14px;
+    margin: 8px 0 5px 0;
+  }
+
+  .detail-card-overlay .overlay-paragraph {
+    font-size: 11px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  .detail-card-overlay .overlay-list-item {
+    font-size: 11px;
+    padding-left: 18px;
+    line-height: 1.3;
+  }
+
+  .detail-card-overlay .overlay-list {
+    gap: 5px;
+  }
+
+  .detail-card-overlay .overlay-list-item::before {
+    font-size: 14px;
   }
 }
 
@@ -3599,12 +3757,16 @@ footer {
     height: 350px;
   }
 
-  .hero-title {
+  .hero-section .hero-title {
     font-size: 28px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
-  .hero-subtitle {
+  .hero-section .hero-subtitle {
     font-size: 16px;
+    line-height: 1.6;
   }
 
   .hero-features {
@@ -3620,6 +3782,42 @@ footer {
     width: 36px;
     height: 36px;
     font-size: 20px;
+  }
+}
+
+/* Hero Section - Small Mobile */
+@media (max-width: 480px) {
+  .hero-section {
+    padding: 30px 20px;
+  }
+
+  .hero-image {
+    height: 280px;
+  }
+
+  .hero-section .hero-title {
+    font-size: 22px;
+    line-height: 1.5;
+    margin-bottom: 0.8rem;
+  }
+
+  .hero-section .hero-subtitle {
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .hero-features {
+    gap: 10px;
+  }
+
+  .hero-feature-item {
+    font-size: 14px;
+  }
+
+  .feature-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
   }
 }
 

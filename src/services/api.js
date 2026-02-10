@@ -50,6 +50,17 @@ export const api = {
   // Social Media Posts
   getSocialPosts: () => fetchAPI('/social-posts/'),
 
+  // Homepage Content
+  getHomepage: () => fetchAPI('/homepage/current/'),
+
+  // Projects
+  getProjects: () => fetchAPI('/projects/'),
+  getFeaturedProjects: () => fetchAPI('/projects/featured/'),
+  getProject: (slug) => fetchAPI(`/projects/${slug}/`),
+
+  // Homepage Services
+  getHomePageServices: () => fetchAPI('/homepage-services/'),
+
   // Contact Form
   submitContact: async (formData) => {
     try {

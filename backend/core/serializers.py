@@ -2,7 +2,8 @@ from rest_framework import serializers
 from .models import (
     Service, TeamMember, Insight, SliderImage,
     CompanyStat, ContactInquiry, CompanyInfo, ProformaCard,
-    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost
+    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost, HomePage, Project,
+    HomePageService
 )
 
 
@@ -167,3 +168,54 @@ class SocialMediaPostSerializer(serializers.ModelSerializer):
     class Meta:
         model = SocialMediaPost
         fields = ['id', 'title', 'platform', 'embed_code', 'post_url', 'order', 'created_at']
+
+
+
+class HomePageSerializer(serializers.ModelSerializer):
+    hero_image = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = HomePage
+        fields = '__all__'
+    
+    def get_hero_image(self, obj):
+        if obj.hero_image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.hero_image.url)
+            return obj.hero_image.url
+        return None
+
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = Project
+        fields = '__all__'
+    
+    def get_image(self, obj):
+        if obj.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None
+
+
+
+class HomePageServiceSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = HomePageService
+        fields = '__all__'
+    
+    def get_image(self, obj):
+        if obj.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None

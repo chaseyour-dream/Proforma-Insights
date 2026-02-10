@@ -4,7 +4,8 @@ from .views import (
     ServiceViewSet, TeamMemberViewSet, InsightViewSet,
     SliderImageViewSet, CompanyStatViewSet, ContactInquiryViewSet,
     CompanyInfoViewSet, ProformaCardViewSet, CoreValueViewSet,
-    WorkEnvironmentImageViewSet, WhyChooseUsViewSet, SocialMediaPostViewSet
+    WorkEnvironmentImageViewSet, WhyChooseUsViewSet, SocialMediaPostViewSet,
+    HomePageViewSet, ProjectViewSet, HomePageServiceViewSet
 )
 
 router = DefaultRouter()
@@ -20,6 +21,9 @@ router.register(r'core-values', CoreValueViewSet, basename='core-value')
 router.register(r'work-environment', WorkEnvironmentImageViewSet, basename='work-environment')
 router.register(r'why-choose-us', WhyChooseUsViewSet, basename='why-choose-us')
 router.register(r'social-posts', SocialMediaPostViewSet, basename='social-post')
+router.register(r'homepage', HomePageViewSet, basename='homepage')
+router.register(r'projects', ProjectViewSet, basename='project')
+router.register(r'homepage-services', HomePageServiceViewSet, basename='homepage-service')
 
 urlpatterns = [
     path('', include(router.urls)),

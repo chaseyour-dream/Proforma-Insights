@@ -316,18 +316,7 @@ class ContentBlocksWidget(forms.Widget):
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
-        }}
-        
-        .delete-all-btn:hover {{
-            background: #c82333;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-        }}
-        
-        .delete-all-btn span {{
-            font-size: 20px;
-            margin-right: 5px;
-        }}
+
         </style>
         '''.format(name=name, count=len(value))
         
@@ -361,16 +350,18 @@ class ContentBlocksWidget(forms.Widget):
         '''
     
     def value_from_datadict(self, data, files, name):
+        """Extract value from form data"""
         value = data.get(name, '[]')
         
-        # If it's already a list, return it
+        # If it's already a list, convert to JSON string for storage
         if isinstance(value, list):
             return value
         
-        # If it's a string, try to parse it
+        # If it's a string, parse it and return as list
         if isinstance(value, str):
             try:
-                return json.loads(value) if value else []
+                parsed = json.loads(value) if value else []
+                return parsed
             except:
                 return []
         

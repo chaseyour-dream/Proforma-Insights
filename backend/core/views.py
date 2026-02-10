@@ -5,14 +5,16 @@ from rest_framework.permissions import AllowAny
 from .models import (
     Service, TeamMember, Insight, SliderImage,
     CompanyStat, ContactInquiry, CompanyInfo, ProformaCard,
-    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost
+    CoreValue, WorkEnvironmentImage, WhyChooseUs, SocialMediaPost, HomePage, Project,
+    HomePageService
 )
 from .serializers import (
     ServiceSerializer, TeamMemberSerializer, InsightSerializer,
     InsightListSerializer, SliderImageSerializer, CompanyStatSerializer,
     ContactInquirySerializer, CompanyInfoSerializer, ProformaCardSerializer,
     CoreValueSerializer, WorkEnvironmentImageSerializer, WhyChooseUsSerializer,
-    SocialMediaPostSerializer
+    SocialMediaPostSerializer, HomePageSerializer, ProjectSerializer,
+    HomePageServiceSerializer
 )
 
 
@@ -148,4 +150,54 @@ class SocialMediaPostViewSet(viewsets.ReadOnlyModelViewSet):
     """API endpoint for Social Media Posts"""
     queryset = SocialMediaPost.objects.filter(is_active=True)
     serializer_class = SocialMediaPostSerializer
+    permission_classes = [AllowAny]
+
+
+
+class HomePageViewSet(viewsets.ReadOnlyModelViewSet):
+    """API endpoint for Homepage content"""
+    queryset = HomePage.objects.filter(is_active=True)
+    serializer_class = HomePageSerializer
+    permission_classes = [AllowAny]
+    
+    @action(detail=False, methods=['get'])
+    def current(self, request):
+        """Get current homepage content"""
+        try:
+            homepage = HomePage.objects.filter(is_active=True).first()
+            if not homepage:
+                return Response(
+                    {'error': 'Homepage content not found'},
+                    status=status.HTTP_404_NOT_FOUND
+                )
+            serializer = self.get_serializer(homepage, context={'request': request})
+            return Response(serializer.data)
+        except HomePage.DoesNotExist:
+            return Response(
+                {'error': 'Homepage content not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+
+
+class ProjectViewSet(viewsets.ReadOnlyModelViewSet):
+    """API endpoint for Projects"""
+    queryset = Project.objects.filter(is_active=True)
+    serializer_class = ProjectSerializer
+    permission_classes = [AllowAny]
+    lookup_field = 'slug'
+    
+    @action(detail=False, methods=['get'])
+    def featured(self, request):
+        """Get featured projects"""
+        featured = self.queryset.filter(is_featured=True)[:6]
+        serializer = self.get_serializer(featured, many=True, context={'request': request})
+        return Response(serializer.data)
+
+
+
+class HomePageServiceViewSet(viewsets.ReadOnlyModelViewSet):
+    """API endpoint for Homepage Services"""
+    queryset = HomePageService.objects.filter(is_active=True)
+    serializer_class = HomePageServiceSerializer
     permission_classes = [AllowAny]

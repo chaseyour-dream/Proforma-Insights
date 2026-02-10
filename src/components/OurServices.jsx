@@ -1,202 +1,288 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { BarChart3, Calculator, Monitor, Users, Briefcase, FileText } from 'lucide-react';
-import api from '../services/api';
+import { useState, useEffect, useRef } from 'react';
+import { Calculator, Monitor, FileText, TrendingUp, Cloud, Shield } from 'lucide-react';
+import { api } from '../services/api';
 
 // Icon mapping
 const iconMap = {
-  'Calculator': Calculator,
-  'BarChart3': BarChart3,
-  'Monitor': Monitor,
-  'Users': Users,
-  'Briefcase': Briefcase,
-  'FileText': FileText,
+  Calculator, Monitor, FileText, TrendingUp, Cloud, Shield
 };
 
 export const OurServices = () => {
-  const navigate = useNavigate();
-  const [selectedService, setSelectedService] = useState(null);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
+  const sectionRef = useRef(null);
+  const [isInView, setIsInView] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) {
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      if (sectionRef.current) {
+        observer.unobserve(sectionRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const fetchServices = async () => {
       try {
-        const data = await api.getServices();
-        if (data && data.length > 0) {
-          setServices(data);
-        }
+        const data = await api.getHomePageServices();
+        setServices(data);
       } catch (error) {
-        console.error('Error fetching services:', error);
+        console.error('Error fetching homepage services:', error);
       } finally {
         setLoading(false);
       }
     };
-
     fetchServices();
   }, []);
 
-  const handleServiceSelect = (index) => {
-    setSelectedService(index);
-  };
-
-  // Animation variants for the whole section
-  const sectionVariants = {
-    hidden: {
-      opacity: 0,
-      x: -100
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: {
-        duration: 0.8,
-        ease: [0.25, 0.46, 0.45, 0.94],
-        when: "beforeChildren",
-        staggerChildren: 0.15
-      }
-    }
-  };
-
-  // Animation variants for child elements
-  const childVariants = {
-    hidden: {
-      opacity: 0,
-      y: 30
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: [0.25, 0.46, 0.45, 0.94]
-      }
-    }
-  };
-
-  // Animation variants for service icons
-  const iconVariants = {
-    hidden: {
-      opacity: 0,
-      y: 40,
-      scale: 0.9
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.5,
-        ease: [0.25, 0.46, 0.45, 0.94]
-      }
-    }
-  };
+  if (loading) {
+    return (
+      <section style={styles.section} ref={sectionRef}>
+        <div style={styles.container}>
+          <div style={styles.header}>
+            <h2 style={styles.title}>Our Services</h2>
+            <p style={styles.subtitle}>Loading...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <motion.div
-      className="our-services-section-clean"
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.2 }}
-      variants={sectionVariants}
-    >
-      <div className="our-services-container-clean">
-        {/* Header */}
-        <motion.div className="our-services-header-clean" variants={childVariants}>
-          <h2 className="our-services-title-clean">Our Services</h2>
-          <motion.div
-            className="our-services-underline-clean"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
-          />
-        </motion.div>
+    <section style={{...styles.section, ...(isInView ? styles.sectionAnimated : {})}} className="services-section" ref={sectionRef}>
+      <div style={styles.container}>
+        <div style={styles.header}>
+          <h2 style={styles.title}>Our Services</h2>
+          <p style={styles.subtitle}>Comprehensive solutions tailored to your business needs</p>
+          <div style={styles.underline}></div>
+        </div>
 
-        {/* Subtitle */}
-        <motion.p className="our-services-subtitle-clean" variants={childVariants}>
-          Our strength is ability to understand the needs of our clients and their business to create customized solutions and meet those clients' needs.
-        </motion.p>
-
-        {/* Icons Grid */}
-        <motion.div className="our-services-icons-grid-clean" variants={childVariants}>
-          {loading ? (
-            <div>Loading services...</div>
-          ) : (
-            services.map((service, index) => {
-              const IconComponent = iconMap[service.icon_name || service.icon] || Briefcase;
-              return (
-                <motion.div
-                  key={service.id}
-                  className={`service-icon-container-clean ${index === selectedService ? 'active' : ''}`}
-                  onClick={() => handleServiceSelect(index)}
-                  variants={iconVariants}
-                  whileHover={{
-                    y: -8,
-                    transition: { duration: 0.3 }
-                  }}
-                >
-                  <motion.div
-                    className="service-icon-wrapper-clean"
-                    style={{ borderColor: service.color || '#007bff' }}
-                    whileHover={{
-                      scale: 1.1,
-                      boxShadow: '0 12px 35px rgba(0, 123, 255, 0.25)',
-                      transition: { duration: 0.3 }
-                    }}
-                  >
-                    <IconComponent size={50} color={service.color || '#007bff'} strokeWidth={1.5} />
-                  </motion.div>
-                  <p className="service-icon-label-clean">{service.title}</p>
-                </motion.div>
-              );
-            })
-          )}
-        </motion.div>
-
-        {/* Description Section */}
-        {selectedService !== null && (
-          <motion.div
-            className="service-description-section-clean"
-            variants={childVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <div className="service-description-divider-clean"></div>
-
-            <motion.div
-              className="service-description-container-clean"
-              key={selectedService}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              <h3 className="service-selected-title-clean">
-                {services[selectedService].title}
-              </h3>
-
-              <p className="service-selected-description-clean">
-                {services[selectedService].short_description || services[selectedService].description}
-              </p>
-
-              <motion.button
-                className="service-detail-button-clean"
-                onClick={() => navigate(`/${services[selectedService].slug}`)}
-                whileHover={{
-                  y: -3,
-                  boxShadow: '0 8px 25px rgba(0, 123, 255, 0.4)',
-                  transition: { duration: 0.3 }
+        <div style={styles.grid} className="services-grid">
+          {services.map((service, index) => {
+            const IconComponent = iconMap[service.icon_name] || Monitor;
+            return (
+              <div 
+                key={service.id} 
+                style={{
+                  ...styles.card,
+                  animationDelay: `${index * 0.1}s`
                 }}
-                whileTap={{ scale: 0.98 }}
+                className="service-card"
               >
-                Learn more
-                <span className="arrow">›</span>
-              </motion.button>
-            </motion.div>
-          </motion.div>
-        )}
+                <div style={styles.imageWrapper} className="service-image-wrapper">
+                  <img 
+                    src={service.image} 
+                    alt={service.title}
+                    style={styles.image}
+                    className="service-image"
+                  />
+                </div>
+                <div style={styles.cardContent}>
+                  <div style={styles.iconWrapper}>
+                    <IconComponent size={32} color="#007bff" strokeWidth={1.5} />
+                  </div>
+                  <h3 style={styles.cardTitle}>{service.title}</h3>
+                  <p style={styles.cardSubtitle}>{service.subtitle}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
-    </motion.div>
+
+      <style>{`
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes slideInCard {
+          from {
+            opacity: 0;
+            transform: translateY(40px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .service-card:hover {
+          transform: translateY(-10px);
+          box-shadow: 0 20px 50px rgba(0, 123, 255, 0.25) !important;
+        }
+        
+        .service-card:hover .service-image {
+          transform: scale(1.05);
+        }
+
+        @media (max-width: 1024px) {
+          .services-section {
+            padding: 60px 30px !important;
+          }
+          
+          .services-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 30px !important;
+          }
+        }
+
+        @media (max-width: 768px) {
+          .services-section {
+            padding: 50px 25px !important;
+          }
+          
+          .services-grid {
+            grid-template-columns: 1fr !important;
+            gap: 25px !important;
+          }
+          
+          .service-card {
+            max-width: 500px !important;
+            margin: 0 auto !important;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .services-section {
+            padding: 40px 20px !important;
+          }
+          
+          .service-image-wrapper {
+            height: 180px !important;
+            padding: 15px !important;
+          }
+          
+          .service-card-content {
+            padding: 20px !important;
+          }
+          
+          .service-title {
+            font-size: 20px !important;
+          }
+          
+          .service-subtitle {
+            font-size: 13px !important;
+          }
+        }
+      `}</style>
+    </section>
   );
+};
+
+const styles = {
+  section: {
+    padding: '80px 40px',
+    background: '#fff',
+    position: 'relative',
+  },
+  sectionAnimated: {
+    animation: 'fadeInUp 0.8s ease-out',
+  },
+  container: {
+    maxWidth: '1400px',
+    margin: '0 auto',
+  },
+  header: {
+    textAlign: 'center',
+    marginBottom: '60px',
+  },
+  title: {
+    fontSize: 'clamp(32px, 6vw, 48px)',
+    fontWeight: '900',
+    color: '#1a1a1a',
+    margin: '0 0 12px 0',
+    lineHeight: '1.2',
+  },
+  subtitle: {
+    fontSize: 'clamp(14px, 2.5vw, 20px)',
+    color: '#666',
+    margin: '0 0 20px 0',
+    fontWeight: '500',
+  },
+  underline: {
+    width: '150px',
+    height: '6px',
+    background: 'linear-gradient(90deg, #007bff 0%, #0056b3 40%, transparent 100%)',
+    margin: '0 auto',
+    borderRadius: '3px',
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(3, 1fr)',
+    gap: '40px',
+  },
+  card: {
+    background: '#fff',
+    borderRadius: '16px',
+    overflow: 'hidden',
+    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.1)',
+    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+    cursor: 'pointer',
+    animation: 'slideInCard 0.8s ease-out backwards',
+  },
+  imageWrapper: {
+    width: '100%',
+    height: '220px',
+    padding: '20px',
+    background: 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    borderRadius: '12px',
+    transition: 'transform 0.5s ease',
+  },
+  cardContent: {
+    padding: '25px',
+    textAlign: 'center',
+  },
+  iconWrapper: {
+    width: '60px',
+    height: '60px',
+    margin: '0 auto 15px',
+    background: 'linear-gradient(135deg, rgba(0, 123, 255, 0.1) 0%, rgba(0, 86, 179, 0.1) 100%)',
+    borderRadius: '50%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTitle: {
+    fontSize: '22px',
+    fontWeight: '700',
+    color: '#1a1a1a',
+    margin: '0 0 10px 0',
+    lineHeight: '1.3',
+    className: 'service-title',
+  },
+  cardSubtitle: {
+    fontSize: '14px',
+    color: '#666',
+    lineHeight: '1.6',
+    margin: 0,
+    className: 'service-subtitle',
+  },
 };
